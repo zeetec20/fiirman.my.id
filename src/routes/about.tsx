@@ -4,7 +4,10 @@ import { DocumentLayout } from "@/components/DocumentLayout";
 import { GitHubActivityBar } from "@/components/GitHubActivityBar";
 import { InkLine } from "@/components/ui/ink";
 import { bioData } from "@/data/bio";
-import { getGitHubActivityServerFn } from "@/server/github-activity";
+import {
+  type GitHubActivitySnapshot,
+  getGitHubActivityServerFn,
+} from "@/server/github-activity";
 import { buildAuthorPersonSeoSchema } from "@/utils/seo";
 
 export const Route = createFileRoute("/about")({
@@ -49,7 +52,13 @@ export const Route = createFileRoute("/about")({
       },
     ],
   }),
-  loader: async () => getGitHubActivityServerFn(),
+  loader: async () => {
+    if (import.meta.env.MODE === "binary") {
+      const mod = await import("@/data/github-activity.json");
+      return mod.default as GitHubActivitySnapshot;
+    }
+    return getGitHubActivityServerFn();
+  },
   component: () => <AboutPage />,
 });
 

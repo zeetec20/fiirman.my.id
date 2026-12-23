@@ -16,6 +16,8 @@
 # production & build
 /build
 /dist
+/fiirman
+/cmd/fiirman/assets
 /.next
 /.wrangler
 /.vinxi

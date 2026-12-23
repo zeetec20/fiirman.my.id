@@ -40,35 +40,41 @@ const getBuildTimestamp = (): string => {
   return `${d} · ${m} · ${y} · ${hh}:${mm}`;
 };
 
-export default defineConfig(({ mode }) => ({
-  define: {
-    __BUILD_TIMESTAMP__: JSON.stringify(getBuildTimestamp()),
-  },
-  resolve: {
-    tsconfigPaths: true,
-    dedupe: [
-      "react",
-      "react-dom",
-      "@tanstack/react-router",
-      "@tanstack/react-start",
-    ],
-  },
-  optimizeDeps: {
-    exclude: ["cloudflare:workers"],
-  },
-  build: {
-    sourcemap: false,
-    cssMinify: true,
-    assetsInlineLimit: 4096,
-    rollupOptions: {
-      external: ["cloudflare:workers"],
+export default defineConfig(({ mode }) => {
+  const isBinaryBuild = mode === "binary" || process.env.BINARY_BUILD === "1";
+
+  return {
+    define: {
+      __BUILD_TIMESTAMP__: JSON.stringify(getBuildTimestamp()),
     },
-  },
-  plugins: [
-    ...(mode === "production" ? [] : devtools()),
-    cloudflare({ viteEnvironment: { name: "ssr" } }),
-    tailwindcss(),
-    tanstackStart(),
-    viteReact(),
-  ],
-}));
+    resolve: {
+      tsconfigPaths: true,
+      dedupe: [
+        "react",
+        "react-dom",
+        "@tanstack/react-router",
+        "@tanstack/react-start",
+      ],
+    },
+    optimizeDeps: {
+      exclude: ["cloudflare:workers"],
+    },
+    build: {
+      sourcemap: false,
+      cssMinify: true,
+      assetsInlineLimit: 4096,
+      rollupOptions: {
+        external: ["cloudflare:workers"],
+      },
+    },
+    plugins: [
+      ...(mode === "production" || isBinaryBuild ? [] : devtools()),
+      ...(isBinaryBuild
+        ? []
+        : [cloudflare({ viteEnvironment: { name: "ssr" } })]),
+      tailwindcss(),
+      tanstackStart(isBinaryBuild ? { spa: { enabled: true } } : undefined),
+      viteReact(),
+    ],
+  };
+});

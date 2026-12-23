@@ -14,6 +14,7 @@
     "generate:sitemap": "bun run scripts/generate-sitemap.ts",
     "prebuild": "bun run sync:medium && bun run sync:github",
     "build": "bun run sync:medium && bun run sync:github && bun run generate:og-covers && bun run generate:og-images && bun run generate:sitemap && vite build",
+    "build:binary": "bun run scripts/build-binary.ts",
     "preview": "vite preview",
     "prepare": "lefthook install",
     "lint": "biome lint",
